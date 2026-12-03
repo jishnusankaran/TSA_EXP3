@@ -1,43 +1,77 @@
 # Ex.No: 03   COMPUTE THE AUTO FUNCTION(ACF)
-Date: 
+Date: 3-12-26
 
 ### AIM:
-To Compute the AutoCorrelation Function (ACF) of the data for the first 35 lags to determine the model
-type to fit the data.
+To compute the Autocorrelation Function (ACF) of the New Car Sales dataset for the first 35 lags to determine the model type to fit the data.
 ### ALGORITHM:
-1. Import the necessary packages
-2. Find the mean, variance and then implement normalization for the data.
-3. Implement the correlation using necessary logic and obtain the results
-4. Store the results in an array
-5. Represent the result in graphical representation as given below.
+1.Import the necessary packages.
+
+2.Read the New Car Sales dataset.
+
+3.Convert Year and Month into date format.
+
+4.Calculate the total monthly car sales.
+
+5.Find the mean and variance and normalize the data.
+
+6.Implement the autocorrelation using the necessary logic.
+
+7.Store the results in an array.
+
+8.Represent the results graphically.
 ### PROGRAM:
+```
+
+import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 
-import numpy as np
+df = pd.read_csv("New Car Sales by Make.csv")
 
-data = [3, 16, 156, 47, 246, 176, 233, 140, 130,
-101, 166, 201, 200, 116, 118, 247,
-209, 52, 153, 232, 128, 27, 192, 168, 208,
-187, 228, 86, 30, 151, 18, 254,
-76, 112, 67, 244, 179, 150, 89, 49, 83, 147, 90,
-33, 6, 158, 80, 35, 186, 127]
+df = df.dropna(subset=["Year", "Month", "Quantity"])
 
+df["Date"] = pd.to_datetime(
+    dict(year=df["Year"], month=df["Month"], day=1)
+)
+
+monthly_sales = df.groupby("Date")["Quantity"].sum().sort_index()
+
+data = monthly_sales.to_numpy()
+
+N = len(data)
 lags = range(35)
 
+mean_data = np.mean(data)
+variance_data = np.var(data)
 
-#Pre-allocate autocorrelation table
+normalized_data = (data - mean_data) / np.sqrt(variance_data)
 
-#Mean
+autocorr_values = []
 
-#Variance
+for lag in lags:
+    if lag == 0:
+        autocorr_values.append(1)
+    else:
+        auto_cov = np.sum(
+            normalized_data[:-lag] * normalized_data[lag:]
+        ) / N
 
-#Normalized data
+        autocorr_values.append(auto_cov)
 
-#Go through lag components one-by-one
+plt.figure(figsize=(10, 6))
+plt.stem(lags, autocorr_values)
 
-#display the graph
+plt.title("Autocorrelation Function (ACF) of New Car Sales")
+plt.xlabel("Lag")
+plt.ylabel("Autocorrelation")
+
+plt.grid(True)
+plt.show()
+
+```
 
 ### OUTPUT:
+<img width="1037" height="664" alt="Screenshot 2026-12-03 182220" src="https://github.com/user-attachments/assets/8f74a539-7cb8-46fb-b790-d2cfe8e5b37b" />
 
 ### RESULT:
-        Thus we have successfully implemented the auto correlation function in python.
+ Thus we have successfully implemented the auto correlation function in python.
